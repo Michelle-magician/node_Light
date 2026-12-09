@@ -17,21 +17,22 @@ namespace node_Light
     /// </summary>
     public partial class MainWindow : Window
     {
+        NodeRun runtime = new NodeRun();
+        CoreTime coreTime = new CoreTime();
         public MainWindow()
         {
             InitializeComponent();
-            NodeRun runtime = new NodeRun();
             runtime.Nodes.Add(new Timernode());
             runtime.Nodes.Add(new Consolenode());
             runtime.Wires.Add(new Wires(runtime.Nodes[0].Outputs[0], runtime.Nodes[1].Inputs[0]));
 
-            CoreTime coreTime = new CoreTime();
             coreTime.TimerStart();
-            while (true)
-            {
-                coreTime.TimerUpdate();
-                runtime.Run(coreTime);
-            }
+            CompositionTarget.Rendering += OnRender;
+        }
+        private void OnRender(object sender, EventArgs e)
+        {
+            coreTime.TimerUpdate();
+            runtime.Run(coreTime);
         }
     }
 }
