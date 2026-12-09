@@ -32,18 +32,18 @@ namespace node_Light
     {
         public List<Ports> Inputs { get; set; } = new List<Ports>();
         public List<Ports> Outputs { get; set; } = new List<Ports>();
-        public virtual void Execute()
+        public virtual void Execute(CoreTime time)
         {
             // Default nothing
         }
     }
 
-    internal class Runtime
+    internal class NodeRun
     {
         public List<Nodes> Nodes { get; set; } = new List<Nodes>();
         public List<Wires> Wires { get; set; } = new List<Wires>();
 
-        public void Run()
+        public void Run(CoreTime time)
         {
             Dictionary<Nodes, int> waitCount = new Dictionary<Nodes, int>();
             Queue<Nodes> queue = new Queue<Nodes>();
@@ -65,7 +65,7 @@ namespace node_Light
             while (queue.Count > 0)
             {
                 Nodes current = queue.Dequeue();
-                current.Execute();
+                current.Execute(time);
                 foreach (var wire in Wires)
                 {
                     if (wire.FromPort.Owner == current)
