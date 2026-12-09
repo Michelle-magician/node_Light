@@ -20,21 +20,14 @@ namespace node_Light
         public MainWindow()
         {
             InitializeComponent();
-
-            TestNode testn1 = new TestNode();
-            TestNode testn2 = new TestNode();
-            Consolenode consolenode = new Consolenode();
-
-            testn1.Inputs[0].Value = -50;
-            
-            Wires wire1 = new Wires(testn1.Outputs[0], testn2.Inputs[0]);
-            Wires wire2 = new Wires(testn2.Outputs[0], consolenode.Inputs[0]);
-
-            testn1.Execute();
-            wire1.Move();
-            testn2.Execute();
-            wire2.Move();
-            consolenode.Execute();
+            Runtime runtime = new Runtime();
+            runtime.Nodes.Add(new TestNode());
+            runtime.Nodes.Add(new Consolenode());
+            runtime.Nodes.Add(new TestNode());
+            runtime.Wires.Add(new Wires(runtime.Nodes[0].Outputs[0], runtime.Nodes[1].Inputs[0]));
+            runtime.Wires.Add(new Wires(runtime.Nodes[2].Outputs[0], runtime.Nodes[0].Inputs[0]));
+            runtime.Nodes[2].Inputs[0].Value = -20;
+            runtime.Run();
         }
     }
 }
