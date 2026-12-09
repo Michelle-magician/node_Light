@@ -45,7 +45,8 @@ namespace node_Light
 
         public void Run()
         {
-
+            Dictionary<Nodes, int> waitCount = new Dictionary<Nodes, int>();
+            Queue<Nodes> queue = new Queue<Nodes>();
             foreach (var node in Nodes)
             {
                 waitCount[node] = 0;
@@ -56,7 +57,27 @@ namespace node_Light
             }
             foreach (var node in Nodes)
             {
-
+                if (waitCount[node] == 0)
+                {
+                    queue.Enqueue(node);
+                }
+            }
+            while (queue.Count > 0)
+            {
+                Nodes current = queue.Dequeue();
+                current.Execute();
+                foreach (var wire in Wires)
+                {
+                    if (wire.FromPort.Owner == current)
+                    {
+                        wire.Move();
+                        waitCount[wire.ToPort.Owner] -= 1;
+                        if (waitCount[wire.ToPort.Owner] == 0)
+                        {
+                            queue.Enqueue(wire.ToPort.Owner);
+                        }
+                    }
+                }
             }
         }
     }
