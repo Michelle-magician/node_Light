@@ -28,6 +28,7 @@ namespace node_Light
 
             coreTime.TimerStart();
             CompositionTarget.Rendering += OnRender;
+            runtime.Build();
         }
         private void OnRender(object sender, EventArgs e)
         {

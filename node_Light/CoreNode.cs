@@ -32,6 +32,7 @@ namespace node_Light
     {
         public List<Ports> Inputs { get; set; } = new List<Ports>();
         public List<Ports> Outputs { get; set; } = new List<Ports>();
+        public List<Wires> OutWires { get; set; } = new List<Wires>();
         public virtual void Execute(CoreTime time)
         {
             // Default nothing
@@ -42,17 +43,21 @@ namespace node_Light
     {
         public List<Nodes> Nodes { get; set; } = new List<Nodes>();
         public List<Wires> Wires { get; set; } = new List<Wires>();
+        private List<Nodes> sortedNodes = new List<Nodes>();
 
-        public void Run(CoreTime time)
+        public void Build()
         {
             Dictionary<Nodes, int> waitCount = new Dictionary<Nodes, int>();
             Queue<Nodes> queue = new Queue<Nodes>();
+            sortedNodes.Clear();
             foreach (var node in Nodes)
             {
+                node.OutWires.Clear();
                 waitCount[node] = 0;
             }
             foreach (var wire in Wires)
             {
+                wire.FromPort.Owner.OutWires.Add(wire);
                 waitCount[wire.ToPort.Owner] += 1;
             }
             foreach (var node in Nodes)
@@ -65,17 +70,30 @@ namespace node_Light
             while (queue.Count > 0)
             {
                 Nodes current = queue.Dequeue();
-                current.Execute(time);
-                foreach (var wire in Wires)
+                sortedNodes.Add(current);
+                foreach (var wire in current.OutWires)
                 {
                     if (wire.FromPort.Owner == current)
                     {
-                        wire.Move();
                         waitCount[wire.ToPort.Owner] -= 1;
                         if (waitCount[wire.ToPort.Owner] == 0)
                         {
                             queue.Enqueue(wire.ToPort.Owner);
                         }
+                    }
+                }
+            }
+        }
+        public void Run(CoreTime time)
+        {
+            foreach (var node in sortedNodes)
+            {
+                node.Execute(time);
+                foreach (var wire in node.OutWires)
+                {
+                    if (wire.FromPort.Owner == node)
+                    {
+                        wire.Move();
                     }
                 }
             }
