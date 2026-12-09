@@ -91,10 +91,7 @@ namespace node_Light
                 node.Execute(time);
                 foreach (var wire in node.OutWires)
                 {
-                    if (wire.FromPort.Owner == node)
-                    {
-                        wire.Move();
-                    }
+                    wire.Move();
                 }
             }
         }

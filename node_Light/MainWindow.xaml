@@ -6,5 +6,7 @@
         xmlns:local="clr-namespace:node_Light"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid/>
+    <Grid>
+        <Canvas x:Name="NodeCanvas" Background="Transparent"/>
+    </Grid>
 </Window>

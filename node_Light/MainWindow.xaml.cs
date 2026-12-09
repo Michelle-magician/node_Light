@@ -29,6 +29,12 @@ namespace node_Light
             coreTime.TimerStart();
             CompositionTarget.Rendering += OnRender;
             runtime.Build();
+
+            Rectangle box = new Rectangle { Width = 100,
+                Height = 100,
+                Fill = Brushes.Red
+            };
+            NodeCanvas.Children.Add(box);
         }
         private void OnRender(object sender, EventArgs e)
         {
