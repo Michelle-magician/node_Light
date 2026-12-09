@@ -38,4 +38,26 @@ namespace node_Light
         }
     }
 
+    internal class Runtime
+    {
+        public List<Nodes> Nodes { get; set; } = new List<Nodes>();
+        public List<Wires> Wires { get; set; } = new List<Wires>();
+
+        public void Run()
+        {
+
+            foreach (var node in Nodes)
+            {
+                waitCount[node] = 0;
+            }
+            foreach (var wire in Wires)
+            {
+                waitCount[wire.ToPort.Owner] += 1;
+            }
+            foreach (var node in Nodes)
+            {
+
+            }
+        }
+    }
 }
