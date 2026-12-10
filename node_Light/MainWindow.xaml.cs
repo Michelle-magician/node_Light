@@ -19,27 +19,30 @@ namespace node_Light
     {
         NodeRun runtime = new NodeRun();
         CoreTime coreTime = new CoreTime();
+        List<NodeView> nodeViews = new List<NodeView>();
         public MainWindow()
         {
             InitializeComponent();
-            runtime.Nodes.Add(new Timernode());
+            var timerNode = new Timernode();
+            runtime.Nodes.Add(timerNode);
             runtime.Nodes.Add(new Consolenode());
             runtime.Wires.Add(new Wires(runtime.Nodes[0].Outputs[0], runtime.Nodes[1].Inputs[0]));
+            var timerNodeView = new NodeView(timerNode, NodeCanvas, "Timer");
+            NodeCanvas.Children.Add(timerNodeView);
+            nodeViews.Add(timerNodeView);
 
             coreTime.TimerStart();
             CompositionTarget.Rendering += OnRender;
             runtime.Build();
-
-            Rectangle box = new Rectangle { Width = 100,
-                Height = 100,
-                Fill = Brushes.Red
-            };
-            NodeCanvas.Children.Add(box);
         }
         private void OnRender(object sender, EventArgs e)
         {
             coreTime.TimerUpdate();
             runtime.Run(coreTime);
+            foreach (NodeView nodeView in nodeViews)
+            {
+                nodeView.UpdateView();
+            }
         }
     }
 }
