@@ -6,7 +6,21 @@
         xmlns:local="clr-namespace:node_Light"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        <Canvas x:Name="NodeCanvas" Background="Transparent"/>
-    </Grid>
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="File">
+                <MenuItem Header="New" />
+                <MenuItem Header="Open" />
+                <MenuItem Header="Save" />
+            </MenuItem>
+        </Menu>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name ="ZoomStatusText" FontSize="15" />
+            </StatusBarItem>
+        </StatusBar>
+        <Grid x:Name="ViewPort" Background="#1E1E1E" ClipToBounds="True">
+            <Canvas x:Name="NodeCanvas" Background="Transparent"/>
+        </Grid>
+    </DockPanel>
 </Window>

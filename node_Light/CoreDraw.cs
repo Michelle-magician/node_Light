@@ -1,0 +1,97 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace node_Light
+{
+    class NodeView : Border
+    {
+        protected Nodes Model { get; }
+        protected StackPanel BodyPanel { get; } = new StackPanel();
+        private Canvas parentCanvas;
+        private bool isDragging = false;
+        private Point clickOffset;
+        public NodeView(Nodes model, Canvas canvas, string title)
+        {
+            Model = model;
+            parentCanvas = canvas;
+            StackPanel stackPanel = new StackPanel();
+            this.Child = stackPanel;
+            this.MinWidth = 140;
+            this.CornerRadius = new System.Windows.CornerRadius(6, 6, 0, 0);
+            this.Background = new SolidColorBrush(Color.FromRgb(173, 173, 173));
+            Border header = new Border
+            {
+                CornerRadius = new System.Windows.CornerRadius(6, 6, 0, 0),
+                Background = new SolidColorBrush(Color.FromRgb(153, 153, 153)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(204, 105, 96)),
+                BorderThickness = new System.Windows.Thickness(2),
+                Child = new TextBlock { Text = title, Foreground = Brushes.White, Margin = new Thickness(6, 3, 6, 3) }
+            };
+            stackPanel.Children.Add(header);
+
+            Grid contentGrid = new Grid();
+            StackPanel inputPanel = new StackPanel();
+            StackPanel outputPanel = new StackPanel();
+            contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star)});
+            contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(inputPanel, 0);
+            Grid.SetColumn(BodyPanel, 1);
+            Grid.SetColumn(outputPanel, 2);
+            contentGrid.Children.Add(inputPanel);
+            contentGrid.Children.Add(BodyPanel);
+            contentGrid.Children.Add(outputPanel);
+            stackPanel.Children.Add(contentGrid);
+            
+            foreach (var input in model.Inputs)
+            {
+                inputPanel.Children.Add(new PortView(input, false));
+            }
+            foreach (var output in model.Outputs)
+            {
+                outputPanel.Children.Add(new PortView(output, true));
+            }
+            
+            header.MouseLeftButtonDown += (s, e) =>
+            {
+                isDragging = true;
+                clickOffset = e.GetPosition(this);
+                header.CaptureMouse();
+            };
+            header.MouseMove += (s, e) =>
+            {
+                if (isDragging)
+                {
+                    var position = e.GetPosition(parentCanvas);
+                    Canvas.SetLeft(this, position.X - clickOffset.X);
+                    Canvas.SetTop(this, position.Y - clickOffset.Y);
+                }
+            };
+            header.MouseLeftButtonUp += (s, e) =>
+            {
+                isDragging = false;
+                header.ReleaseMouseCapture();
+            };
+        }
+        public virtual void UpdateView() { }
+    }
+    class PortView : Border
+    {
+        public Ports Model { get; }
+        public bool IsInput { get; }
+        public PortView(Ports model, bool isInput)
+        {
+            Model = model;
+            IsInput = isInput;
+            this.Margin = isInput ? new Thickness(-6, 4, 4, 4) : new Thickness(4, 4, -6, 4);
+            this.Width = 12;
+            this.Height = 12;
+            this.Background = new SolidColorBrush(Color.FromRgb(204, 105, 96));
+            this.CornerRadius = new CornerRadius(6);
+        }
+    }
+}

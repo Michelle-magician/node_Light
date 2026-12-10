@@ -20,9 +20,45 @@ namespace node_Light
         NodeRun runtime = new NodeRun();
         CoreTime coreTime = new CoreTime();
         List<NodeView> nodeViews = new List<NodeView>();
+        private MatrixTransform canvasTransform = new MatrixTransform();
+        private bool isPanning = false;
+        private Point lastMousePos;
         public MainWindow()
         {
             InitializeComponent();
+            NodeCanvas.RenderTransform = canvasTransform;
+            ViewPort.MouseRightButtonDown += (s, e) =>
+            {
+                isPanning = true;
+                lastMousePos = e.GetPosition(ViewPort);
+                ViewPort.CaptureMouse();
+            };
+            ViewPort.MouseMove += (s, e) =>
+            {
+                if (isPanning)
+                {
+                    Point pos = e.GetPosition(ViewPort);
+                    Matrix matrix = canvasTransform.Matrix;
+                    matrix.Translate(pos.X - lastMousePos.X, pos.Y - lastMousePos.Y);
+                    canvasTransform.Matrix = matrix;
+                    lastMousePos = pos;
+                }
+            };
+            ViewPort.MouseRightButtonUp += (s, e) =>
+            {
+                isPanning = false;
+                ViewPort.ReleaseMouseCapture();
+            };
+            ViewPort.MouseWheel += (s, e) =>
+            {
+                Point pos = e.GetPosition(ViewPort);
+                double scale = e.Delta > 0 ? 1.1 : 1.0 / 1.1;
+                Matrix matrix = canvasTransform.Matrix;
+                matrix.ScaleAt(scale, scale, pos.X, pos.Y);
+                canvasTransform.Matrix = matrix;
+                ZoomStatusText.Text = $"Zoom: {matrix.M11 * 100:0}%";
+            };
+
             var timerNode = new Timernode();
             runtime.Nodes.Add(timerNode);
             runtime.Nodes.Add(new Consolenode());
@@ -43,6 +79,11 @@ namespace node_Light
             {
                 nodeView.UpdateView();
             }
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }
