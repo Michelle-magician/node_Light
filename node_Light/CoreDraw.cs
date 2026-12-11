@@ -140,17 +140,12 @@ namespace node_Light
         }
         public void UpdatePosition()
         {
-            Point start = GetPortCenter(FromPort);
-            Point end = GetPortCenter(ToPort);
+            Point start = FromPort.GetCenter(parentCanvas);
+            Point end = ToPort.GetCenter(parentCanvas);
             Line.X1 = start.X;
             Line.Y1 = start.Y;
             Line.X2 = end.X;
             Line.Y2 = end.Y;
-        }
-        private Point GetPortCenter(PortView port)
-        {
-            Point center = new Point(port.ActualWidth / 2, port.ActualHeight / 2);
-            return port.TransformToAncestor(parentCanvas).Transform(center);
         }
     }
 }

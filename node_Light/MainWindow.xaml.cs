@@ -100,6 +100,12 @@ namespace node_Light
                     canvasTransform.Matrix = matrix;
                     lastMousePos = pos;
                 }
+                if (draggingPort != null && tempLine != null)
+                {
+                    Point pos = e.GetPosition(NodeCanvas);
+                    tempLine.X2 = pos.X;
+                    tempLine.Y2 = pos.Y;
+                }
             };
             ViewPort.MouseRightButtonUp += (s, e) =>
             {
@@ -114,15 +120,6 @@ namespace node_Light
                 matrix.ScaleAt(scale, scale, pos.X, pos.Y);
                 canvasTransform.Matrix = matrix;
                 ZoomStatusText.Text = $"Zoom: {matrix.M11 * 100:0}%";
-            };
-            ViewPort.MouseMove += (s, e) =>
-            {
-                if (draggingPort != null && tempLine != null)
-                {
-                    Point pos = e.GetPosition(NodeCanvas);
-                    tempLine.X2 = pos.X;
-                    tempLine.Y2 = pos.Y;
-                }
             };
             ViewPort.MouseLeftButtonUp += (s, e) => CancelWireDrag();
 
