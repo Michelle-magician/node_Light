@@ -117,6 +117,11 @@ namespace node_Light
                 e.Handled = true;
             };
         }
+        public Point GetCenter(Canvas canvas)
+        {
+            Point center = new Point(this.ActualWidth / 2, this.ActualHeight / 2);
+            return this.TransformToAncestor(canvas).Transform(center);
+        }
     }
     class WireView : Border
     {

@@ -23,6 +23,63 @@ namespace node_Light
         private MatrixTransform canvasTransform = new MatrixTransform();
         private bool isPanning = false;
         private Point lastMousePos;
+        private PortView draggingPort = null;
+        private Line tempLine = null;
+        private void RegisterPorts(NodeView nodeView)
+        {
+            foreach (var port in nodeView.InputPortViews)
+            {
+                port.Pressed += OnPortPressed;
+                port.Released += OnPortReleased;
+            }
+            foreach (var port in nodeView.OutputPortViews)
+            {
+                port.Pressed += OnPortPressed;
+                port.Released += OnPortReleased;
+            }
+        }
+        private void CancelWireDrag()
+        {
+            if(tempLine != null)
+            {
+                NodeCanvas.Children.Remove(tempLine);
+                tempLine = null;
+            }
+            draggingPort = null;
+        }
+        private void OnPortPressed(PortView port)
+        {
+            draggingPort = port;
+            Point start = port.GetCenter(NodeCanvas);
+            tempLine = new Line
+            {
+                X1 = start.X,
+                Y1 = start.Y,
+                X2 = start.X,
+                Y2 = start.Y,
+                Stroke = Brushes.White,
+                StrokeThickness = 2,
+                IsHitTestVisible = false
+            };
+            NodeCanvas.Children.Add(tempLine);
+        }
+        private void OnPortReleased(PortView targetPort)
+        {
+            if (draggingPort == null) return;
+            if (draggingPort.IsInput != targetPort.IsInput && draggingPort.OwnerView != targetPort.OwnerView)
+            {
+                PortView fromPort = draggingPort.IsInput ? targetPort : draggingPort;
+                PortView toPort = draggingPort.IsInput ? draggingPort : targetPort;
+                runtime.Wires.Add(new Wires(fromPort.Model, toPort.Model));
+                var wireView = new WireView(fromPort, toPort, NodeCanvas);
+                NodeCanvas.Children.Add(wireView.Line);
+                fromPort.OwnerView.Moved += wireView.UpdatePosition;
+                toPort.OwnerView.Moved += wireView.UpdatePosition;
+                wireView.UpdatePosition();
+                runtime.Build();
+            }
+            CancelWireDrag();
+        }
         public MainWindow()
         {
             InitializeComponent();
@@ -58,19 +115,31 @@ namespace node_Light
                 canvasTransform.Matrix = matrix;
                 ZoomStatusText.Text = $"Zoom: {matrix.M11 * 100:0}%";
             };
+            ViewPort.MouseMove += (s, e) =>
+            {
+                if (draggingPort != null && tempLine != null)
+                {
+                    Point pos = e.GetPosition(NodeCanvas);
+                    tempLine.X2 = pos.X;
+                    tempLine.Y2 = pos.Y;
+                }
+            };
+            ViewPort.MouseLeftButtonUp += (s, e) => CancelWireDrag();
 
             var timerNode = new Timernode();
             var consoleNode = new Consolenode();
             runtime.Nodes.Add(timerNode);
             runtime.Nodes.Add(consoleNode);
-            runtime.Wires.Add(new Wires(runtime.Nodes[0].Outputs[0], runtime.Nodes[1].Inputs[0]));
+            //runtime.Wires.Add(new Wires(runtime.Nodes[0].Outputs[0], runtime.Nodes[1].Inputs[0]));
             var timerNodeView = new NodeView(timerNode, NodeCanvas, "Timer");
             var consoleNodeView = new NodeView(consoleNode, NodeCanvas, "Console");
             NodeCanvas.Children.Add(timerNodeView);
             NodeCanvas.Children.Add(consoleNodeView);
             nodeViews.Add(timerNodeView);
             nodeViews.Add(consoleNodeView);
-
+            RegisterPorts(timerNodeView);
+            RegisterPorts(consoleNodeView);
+            /* for test
             var wireView = new WireView(timerNodeView.OutputPortViews[0], consoleNodeView.InputPortViews[0], NodeCanvas);
             NodeCanvas.Children.Add(wireView.Line);
             timerNodeView.Moved += wireView.UpdatePosition;
@@ -79,7 +148,7 @@ namespace node_Light
             {
                 wireView.UpdatePosition();
             };
-
+            */
             coreTime.TimerStart();
 
             CompositionTarget.Rendering += OnRender;
