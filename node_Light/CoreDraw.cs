@@ -129,6 +129,7 @@ namespace node_Light
         public PortView ToPort { get; }
         public Line Line { get; } = new Line();
         private Canvas parentCanvas;
+        public Wires Model { get; }
         public WireView(PortView fromPort, PortView toPort, Canvas canvas)
         {
             FromPort = fromPort;

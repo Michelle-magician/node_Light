@@ -80,6 +80,17 @@ namespace node_Light
             }
             CancelWireDrag();
         }
+        private void AddNode(Nodes model, string title, double x, double y)
+        {
+            runtime.Nodes.Add(model);
+            var view = new NodeView(model, NodeCanvas, title);
+            Canvas.SetLeft(view, x);
+            Canvas.SetTop(view, y);
+            NodeCanvas.Children.Add(view);
+            nodeViews.Add(view);
+            RegisterPorts(view);
+            runtime.Build();
+        }
         public MainWindow()
         {
             InitializeComponent();
@@ -123,6 +134,7 @@ namespace node_Light
             };
             ViewPort.MouseLeftButtonUp += (s, e) => CancelWireDrag();
 
+            /* add node test
             var timerNode = new Timernode();
             var consoleNode = new Consolenode();
             runtime.Nodes.Add(timerNode);
@@ -136,6 +148,7 @@ namespace node_Light
             nodeViews.Add(consoleNodeView);
             RegisterPorts(timerNodeView);
             RegisterPorts(consoleNodeView);
+            */
             /* for test
             var wireView = new WireView(timerNodeView.OutputPortViews[0], consoleNodeView.InputPortViews[0], NodeCanvas);
             NodeCanvas.Children.Add(wireView.Line);
@@ -161,9 +174,17 @@ namespace node_Light
             }
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private void Button_Timer(object sender, RoutedEventArgs e)
         {
-
+            AddNode(new Timernode(), "Timer", 100, 100);
+        }
+        private void Button_Console(object sender, RoutedEventArgs e)
+        {
+            AddNode(new Consolenode(), "Console", 300, 100);
+        }
+        private void Button_Test(object sender, RoutedEventArgs e)
+        {
+            AddNode(new TestNode(), "Test", 500, 100);
         }
     }
 }

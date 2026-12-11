@@ -13,6 +13,9 @@
                 <MenuItem Header="Open" />
                 <MenuItem Header="Save" />
             </MenuItem>
+            <Button Content="Timer" Click="Button_Timer" />
+            <Button Content="Console" Click="Button_Console" />
+            <Button Content="Test" Click="Button_Test" />
         </Menu>
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem>
