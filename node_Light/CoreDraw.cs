@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace node_Light
 {
@@ -14,6 +16,9 @@ namespace node_Light
         private Canvas parentCanvas;
         private bool isDragging = false;
         private Point clickOffset;
+        public event Action Moved;
+        public List<PortView> InputPortViews { get; } = new List<PortView>();
+        public List<PortView> OutputPortViews { get; } = new List<PortView>();
         public NodeView(Nodes model, Canvas canvas, string title)
         {
             Model = model;
@@ -49,13 +54,17 @@ namespace node_Light
             
             foreach (var input in model.Inputs)
             {
-                inputPanel.Children.Add(new PortView(input, false));
+                var portView = new PortView(input, true, this);
+                inputPanel.Children.Add(portView);
+                InputPortViews.Add(portView);
             }
             foreach (var output in model.Outputs)
             {
-                outputPanel.Children.Add(new PortView(output, true));
+                var portView = new PortView(output, false, this);
+                outputPanel.Children.Add(portView);
+                OutputPortViews.Add(portView);
             }
-            
+
             header.MouseLeftButtonDown += (s, e) =>
             {
                 isDragging = true;
@@ -69,6 +78,7 @@ namespace node_Light
                     var position = e.GetPosition(parentCanvas);
                     Canvas.SetLeft(this, position.X - clickOffset.X);
                     Canvas.SetTop(this, position.Y - clickOffset.Y);
+                    Moved?.Invoke();
                 }
             };
             header.MouseLeftButtonUp += (s, e) =>
@@ -83,15 +93,59 @@ namespace node_Light
     {
         public Ports Model { get; }
         public bool IsInput { get; }
-        public PortView(Ports model, bool isInput)
+        public NodeView OwnerView { get; }
+        public event Action<PortView> Pressed;
+        public event Action<PortView> Released;
+        public PortView(Ports model, bool isInput, NodeView nodeView)
         {
             Model = model;
             IsInput = isInput;
+            OwnerView = nodeView;
             this.Margin = isInput ? new Thickness(-6, 4, 4, 4) : new Thickness(4, 4, -6, 4);
             this.Width = 12;
             this.Height = 12;
             this.Background = new SolidColorBrush(Color.FromRgb(204, 105, 96));
             this.CornerRadius = new CornerRadius(6);
+            this.MouseLeftButtonDown += (s, e) =>
+            {
+                Pressed?.Invoke(this);
+                e.Handled = true;
+            };
+            this.MouseLeftButtonUp += (s, e) =>
+            {
+                Released?.Invoke(this);
+                e.Handled = true;
+            };
+        }
+    }
+    class WireView : Border
+    {
+        public PortView FromPort { get; }
+        public PortView ToPort { get; }
+        public Line Line { get; } = new Line();
+        private Canvas parentCanvas;
+        public WireView(PortView fromPort, PortView toPort, Canvas canvas)
+        {
+            FromPort = fromPort;
+            ToPort = toPort;
+            parentCanvas = canvas;
+            Line.Stroke = new SolidColorBrush(Color.FromRgb(204, 105, 96));
+            Line.StrokeThickness = 2;
+            Line.IsHitTestVisible = false;
+        }
+        public void UpdatePosition()
+        {
+            Point start = GetPortCenter(FromPort);
+            Point end = GetPortCenter(ToPort);
+            Line.X1 = start.X;
+            Line.Y1 = start.Y;
+            Line.X2 = end.X;
+            Line.Y2 = end.Y;
+        }
+        private Point GetPortCenter(PortView port)
+        {
+            Point center = new Point(port.ActualWidth / 2, port.ActualHeight / 2);
+            return port.TransformToAncestor(parentCanvas).Transform(center);
         }
     }
 }

@@ -60,14 +60,28 @@ namespace node_Light
             };
 
             var timerNode = new Timernode();
+            var consoleNode = new Consolenode();
             runtime.Nodes.Add(timerNode);
-            runtime.Nodes.Add(new Consolenode());
+            runtime.Nodes.Add(consoleNode);
             runtime.Wires.Add(new Wires(runtime.Nodes[0].Outputs[0], runtime.Nodes[1].Inputs[0]));
             var timerNodeView = new NodeView(timerNode, NodeCanvas, "Timer");
+            var consoleNodeView = new NodeView(consoleNode, NodeCanvas, "Console");
             NodeCanvas.Children.Add(timerNodeView);
+            NodeCanvas.Children.Add(consoleNodeView);
             nodeViews.Add(timerNodeView);
+            nodeViews.Add(consoleNodeView);
+
+            var wireView = new WireView(timerNodeView.OutputPortViews[0], consoleNodeView.InputPortViews[0], NodeCanvas);
+            NodeCanvas.Children.Add(wireView.Line);
+            timerNodeView.Moved += wireView.UpdatePosition;
+            consoleNodeView.Moved += wireView.UpdatePosition;
+            this.Loaded += (s, e) =>
+            {
+                wireView.UpdatePosition();
+            };
 
             coreTime.TimerStart();
+
             CompositionTarget.Rendering += OnRender;
             runtime.Build();
         }
