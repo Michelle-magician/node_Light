@@ -20,22 +20,60 @@ namespace node_Light
         NodeRun runtime = new NodeRun();
         CoreTime coreTime = new CoreTime();
         List<NodeView> nodeViews = new List<NodeView>();
+        List<WireView> wireViews = new List<WireView>();
         private MatrixTransform canvasTransform = new MatrixTransform();
         private bool isPanning = false;
         private Point lastMousePos;
         private PortView draggingPort = null;
         private Line tempLine = null;
+        private void ConnectPorts(PortView fromPort, PortView toPort)
+        {
+            foreach (var w in wireViews)
+            {
+                if (w.FromPort == fromPort && w.ToPort == toPort) return;
+            }
+            WireView oldWire = null;
+            foreach (var w in wireViews)
+            {
+                if (w.ToPort == toPort)
+                {
+                    oldWire = w;
+                    break;
+                }
+            }
+            if (oldWire != null) RemoveWire(oldWire);
+            var wireModel = new Wires(fromPort.Model, toPort.Model);
+            runtime.Wires.Add(wireModel);
+            var wireView = new WireView(wireModel, fromPort, toPort, NodeCanvas);
+            NodeCanvas.Children.Add(wireView.Line);
+            wireViews.Add(wireView);
+            fromPort.OwnerView.Moved += wireView.UpdatePosition;
+            toPort.OwnerView.Moved += wireView.UpdatePosition;
+            wireView.UpdatePosition();
+            runtime.Build();
+        }
+        private void RemoveWire(WireView wireView)
+        {
+            runtime.Wires.Remove(wireView.Model);
+            NodeCanvas.Children.Remove(wireView.Line);
+            wireView.FromPort.OwnerView.Moved -= wireView.UpdatePosition;
+            wireView.ToPort.OwnerView.Moved -= wireView.UpdatePosition;
+            wireViews.Remove(wireView);
+            runtime.Build();
+        }
         private void RegisterPorts(NodeView nodeView)
         {
             foreach (var port in nodeView.InputPortViews)
             {
                 port.Pressed += OnPortPressed;
                 port.Released += OnPortReleased;
+                port.RightClicked += OnPortRightClicked;
             }
             foreach (var port in nodeView.OutputPortViews)
             {
                 port.Pressed += OnPortPressed;
                 port.Released += OnPortReleased;
+                port.RightClicked += OnPortRightClicked;
             }
         }
         private void CancelWireDrag()
@@ -70,15 +108,24 @@ namespace node_Light
             {
                 PortView fromPort = draggingPort.IsInput ? targetPort : draggingPort;
                 PortView toPort = draggingPort.IsInput ? draggingPort : targetPort;
-                runtime.Wires.Add(new Wires(fromPort.Model, toPort.Model));
-                var wireView = new WireView(fromPort, toPort, NodeCanvas);
-                NodeCanvas.Children.Add(wireView.Line);
-                fromPort.OwnerView.Moved += wireView.UpdatePosition;
-                toPort.OwnerView.Moved += wireView.UpdatePosition;
-                wireView.UpdatePosition();
-                runtime.Build();
+                ConnectPorts(fromPort, toPort);
             }
             CancelWireDrag();
+        }
+        private void OnPortRightClicked(PortView port)
+        {
+            List<WireView> targets = new List<WireView>();
+            foreach (var w in wireViews)
+            {
+                if (w.FromPort == port || w.ToPort == port)
+                {
+                    targets.Add(w);
+                }
+            }
+            foreach (var w in targets)
+            {
+                RemoveWire(w);
+            }
         }
         private void AddNode(Nodes model, string title, double x, double y)
         {

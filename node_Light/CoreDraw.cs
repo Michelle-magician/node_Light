@@ -96,6 +96,7 @@ namespace node_Light
         public NodeView OwnerView { get; }
         public event Action<PortView> Pressed;
         public event Action<PortView> Released;
+        public event Action<PortView> RightClicked;
         public PortView(Ports model, bool isInput, NodeView nodeView)
         {
             Model = model;
@@ -116,6 +117,11 @@ namespace node_Light
                 Released?.Invoke(this);
                 e.Handled = true;
             };
+            this.MouseRightButtonDown += (s, e) =>
+            {
+                RightClicked?.Invoke(this);
+                e.Handled = true;
+            };
         }
         public Point GetCenter(Canvas canvas)
         {
@@ -130,8 +136,9 @@ namespace node_Light
         public Line Line { get; } = new Line();
         private Canvas parentCanvas;
         public Wires Model { get; }
-        public WireView(PortView fromPort, PortView toPort, Canvas canvas)
+        public WireView(Wires model,PortView fromPort, PortView toPort, Canvas canvas)
         {
+            Model = model;
             FromPort = fromPort;
             ToPort = toPort;
             parentCanvas = canvas;
