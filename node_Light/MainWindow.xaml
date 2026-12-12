@@ -8,14 +8,17 @@
         Title="MainWindow" Height="450" Width="800">
     <DockPanel>
         <Menu DockPanel.Dock="Top">
-            <MenuItem Header="File">
+            <MenuItem Header="File" FontSize="15">
                 <MenuItem Header="New" />
                 <MenuItem Header="Open" />
                 <MenuItem Header="Save" />
             </MenuItem>
-            <Button Content="Timer" Click="Button_Timer" />
-            <Button Content="Console" Click="Button_Console" />
-            <Button Content="Test" Click="Button_Test" />
+            <MenuItem Header="Add node" FontSize="15">
+                <MenuItem Header="Timer" Click="Button_Timer"/>
+                <MenuItem Header="Test" Click="Button_Test"/>
+                <MenuItem Header="Switch" Click="Button_Switch"/>
+                <MenuItem Header="Console" Click="Button_Console"/>
+            </MenuItem>
         </Menu>
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem>

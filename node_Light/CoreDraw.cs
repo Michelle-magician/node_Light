@@ -11,12 +11,13 @@ namespace node_Light
 {
     class NodeView : Border
     {
-        protected Nodes Model { get; }
+        public Nodes Model { get; }
         protected StackPanel BodyPanel { get; } = new StackPanel();
         private Canvas parentCanvas;
         private bool isDragging = false;
         private Point clickOffset;
         public event Action Moved;
+        public event Action<NodeView> DeleteRequested;
         public List<PortView> InputPortViews { get; } = new List<PortView>();
         public List<PortView> OutputPortViews { get; } = new List<PortView>();
         public NodeView(Nodes model, Canvas canvas, string title)
@@ -38,6 +39,7 @@ namespace node_Light
             };
             stackPanel.Children.Add(header);
 
+            //Grid in Node
             Grid contentGrid = new Grid();
             StackPanel inputPanel = new StackPanel();
             StackPanel outputPanel = new StackPanel();
@@ -52,6 +54,7 @@ namespace node_Light
             contentGrid.Children.Add(outputPanel);
             stackPanel.Children.Add(contentGrid);
             
+            //Ports in Grid in Node
             foreach (var input in model.Inputs)
             {
                 var portView = new PortView(input, true, this);
@@ -65,6 +68,7 @@ namespace node_Light
                 OutputPortViews.Add(portView);
             }
 
+            //Header Move
             header.MouseLeftButtonDown += (s, e) =>
             {
                 isDragging = true;
@@ -86,6 +90,23 @@ namespace node_Light
                 isDragging = false;
                 header.ReleaseMouseCapture();
             };
+
+            //Header Menu sys☆ I think ContextMenu is crazy sys
+            ContextMenu headerMenu = new ContextMenu();
+            MenuItem deleteItem = new MenuItem { Header = "delete" };
+            deleteItem.Click += (s, e) =>
+            {
+                DeleteRequested?.Invoke(this);
+            };
+            headerMenu.Items.Add(deleteItem);
+
+            //Header Menu Open sys☆
+            header.MouseRightButtonDown += (s, e) =>
+            {
+                e.Handled = true;
+                headerMenu.PlacementTarget = header;
+                headerMenu.IsOpen = true;
+            };
         }
         public virtual void UpdateView() { }
     }
@@ -102,11 +123,13 @@ namespace node_Light
             Model = model;
             IsInput = isInput;
             OwnerView = nodeView;
+            
             this.Margin = isInput ? new Thickness(-6, 4, 4, 4) : new Thickness(4, 4, -6, 4);
             this.Width = 12;
             this.Height = 12;
             this.Background = new SolidColorBrush(Color.FromRgb(204, 105, 96));
             this.CornerRadius = new CornerRadius(6);
+            
             this.MouseLeftButtonDown += (s, e) =>
             {
                 Pressed?.Invoke(this);
@@ -148,6 +171,7 @@ namespace node_Light
         }
         public void UpdatePosition()
         {
+            //to follow my owner Node!
             Point start = FromPort.GetCenter(parentCanvas);
             Point end = ToPort.GetCenter(parentCanvas);
             Line.X1 = start.X;

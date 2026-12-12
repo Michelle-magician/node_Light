@@ -4,9 +4,10 @@ using System.Text;
 
 namespace node_Light
 {
-    internal class TestNode : Nodes
+    //time.deltaTime time.totalTime
+    internal class Testnode : Nodes
     {
-        public TestNode()
+        public Testnode()
         {
             Inputs.Add(new Ports(this));
             Outputs.Add(new Ports(this));
@@ -15,7 +16,7 @@ namespace node_Light
         {
             if (Inputs[0].Value >= 0)
             {
-                Outputs[0].Value = Inputs[0].Value + time.DeltaTime;
+                Outputs[0].Value = Inputs[0].Value / 2;
             }
             else
             {
@@ -43,6 +44,34 @@ namespace node_Light
         public override void Execute(CoreTime time)
         {
             Outputs[0].Value = time.TotalTime;
+        }
+    }
+    internal class Switchnode : Nodes
+    {
+        public Switchnode()
+        {
+            Inputs.Add(new Ports(this));
+            Inputs.Add(new Ports(this));
+            Inputs.Add(new Ports(this));
+            Outputs.Add(new Ports(this));
+        }
+        public override void Execute(CoreTime time)
+        {
+            if (Inputs[0].Value > 0)
+            {
+                Outputs[0].Value = Inputs[1].Value;
+            }
+            else
+            {
+                Outputs[0].Value = Inputs[2].Value;
+            }
+        }
+    }
+    internal class Ifnode : Nodes
+    {
+        public Ifnode()
+        {
+            Inputs.Add(new Ports(this));
         }
     }
 }

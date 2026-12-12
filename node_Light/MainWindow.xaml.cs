@@ -136,6 +136,43 @@ namespace node_Light
             NodeCanvas.Children.Add(view);
             nodeViews.Add(view);
             RegisterPorts(view);
+            view.DeleteRequested += RemoveNode;
+            runtime.Build();
+        }
+        private void RemoveNode(NodeView nodeView)
+        {
+            List<WireView> targets = new List<WireView>();
+            foreach (var w in wireViews)
+            {
+                if (w.FromPort.OwnerView == nodeView || w.ToPort.OwnerView == nodeView)
+                {
+                    //connect delete
+                    targets.Add(w);
+                }
+            }
+            foreach (var w in targets)
+            {
+                //simple to delete
+                RemoveWire(w);
+            }
+            //I need to delete event. So,Im feeling bad.
+            foreach (var port in nodeView.InputPortViews)
+            {
+                port.Pressed -= OnPortPressed;
+                port.Released -= OnPortReleased;
+                port.RightClicked -= OnPortRightClicked;
+            }
+            foreach (var port in nodeView.OutputPortViews)
+            {
+                port.Pressed -= OnPortPressed;
+                port.Released -= OnPortReleased;
+                port.RightClicked -= OnPortRightClicked;
+            }
+            //It kill itself. But,it have never been there.
+            nodeView.DeleteRequested -= RemoveNode;
+            runtime.Nodes.Remove(nodeView.Model);
+            NodeCanvas.Children.Remove(nodeView);
+            nodeViews.Remove(nodeView);
             runtime.Build();
         }
         public MainWindow()
@@ -231,7 +268,11 @@ namespace node_Light
         }
         private void Button_Test(object sender, RoutedEventArgs e)
         {
-            AddNode(new TestNode(), "Test", 500, 100);
+            AddNode(new Testnode(), "Test", 500, 100);
+        }
+        private void Button_Switch(object sender, RoutedEventArgs e)
+        {
+            AddNode(new Switchnode(), "Switch", 500, 100);
         }
     }
 }
