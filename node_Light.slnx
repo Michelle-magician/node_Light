@@ -1,4 +1,6 @@
 <Solution>
-  <Project Path="BrightNodes/BrightNodes.vdproj" Type="Installer" />
+  <Project Path="BrightNodes/BrightNodes.vdproj" Type="Installer">
+    <Build />
+  </Project>
   <Project Path="node_Light/node_Light.csproj" />
 </Solution>
